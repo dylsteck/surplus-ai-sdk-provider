@@ -1,0 +1,60 @@
+{
+  "name": "surplus-ai-sdk-provider",
+  "version": "0.1.0",
+  "description": "Surplus Intelligence provider for the Vercel AI SDK",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "peerDependencies": {
+    "@ai-sdk/anthropic": "^4.0.0",
+    "@ai-sdk/openai-compatible": "^3.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@ai-sdk/anthropic": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "@x402/fetch": "^2.19.0"
+  },
+  "devDependencies": {
+    "@ai-sdk/anthropic": "^4.0.16",
+    "@ai-sdk/openai-compatible": "^3.0.13",
+    "@types/node": "^22.15.21",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  },
+  "keywords": [
+    "ai",
+    "vercel",
+    "ai-sdk",
+    "surplus-intelligence",
+    "openai-compatible",
+    "x402"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}
