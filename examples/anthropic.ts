@@ -5,10 +5,11 @@
  *   npx tsx examples/anthropic.ts
  */
 import { generateText } from 'ai';
-import { createSurplusAnthropic } from '../src/index.js';
+import { createSurplusAnthropic } from '../src/anthropic.js';
 
+const apiKey = process.env.SURPLUS_API_KEY;
 const surplusAnthropic = createSurplusAnthropic({
-  apiKey: process.env.SURPLUS_API_KEY,
+  ...(apiKey === undefined ? {} : { apiKey }),
   minDiscount: 30,
 });
 

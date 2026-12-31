@@ -5,10 +5,10 @@
  *   npm install @x402/evm viem ai
  *   npx tsx examples/x402.ts
  *
- * Prefer Surplus's `upto` scheme when your client supports it.
- * ExactEvmScheme is shown here as the simplest compatibility path.
+ * Prefer Surplus's `upto` scheme. `exact` remains a compatibility fallback.
+ * `upto` needs a one-time USDC Permit2 approval on Base.
  */
-import { ExactEvmScheme } from '@x402/evm';
+import { UptoEvmScheme } from '@x402/evm';
 import { x402Client } from '@x402/fetch';
 import { generateText } from 'ai';
 import { privateKeyToAccount } from 'viem/accounts';
@@ -25,7 +25,7 @@ if (!privateKey) {
 const signer = privateKeyToAccount(privateKey as `0x${string}`);
 const client = new x402Client().register(
   'eip155:*',
-  new ExactEvmScheme(signer),
+  new UptoEvmScheme(signer),
 );
 
 const surplusX402 = createSurplus({

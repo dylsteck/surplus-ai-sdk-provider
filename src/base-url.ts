@@ -4,24 +4,27 @@ export const DEFAULT_SURPLUS_BASE_URL =
 export const DEFAULT_SURPLUS_ANTHROPIC_ROOT =
   'https://api.surplusintelligence.ai/anthropic';
 
+const MIN_DISCOUNT_SEGMENT = /\/min(?:0|[1-9]\d?|100)(?=\/|$)/g;
+
 /**
  * Validates and normalizes a minimum-discount percentage.
- * Returns `undefined` when unset or `0` (no discount routing).
+ * Returns `undefined` when unset. `0` is preserved because Surplus `min0`
+ * is distinct from plain `/v1` routing.
  */
 export function normalizeMinDiscount(
   minDiscount: number | undefined,
 ): number | undefined {
-  if (minDiscount === undefined || minDiscount === 0) {
+  if (minDiscount === undefined) {
     return undefined;
   }
 
   if (
     !Number.isInteger(minDiscount) ||
-    minDiscount < 1 ||
+    minDiscount < 0 ||
     minDiscount > 100
   ) {
     throw new RangeError(
-      'minDiscount must be an integer from 1 through 100.',
+      'minDiscount must be an integer from 0 through 100.',
     );
   }
 
@@ -60,6 +63,29 @@ export function createOpenAICompatibleBaseURL(
   return discount === undefined
     ? `${normalized}/v1`
     : `${normalized}/min${discount}/v1`;
+}
+
+/**
+ * Builds the embeddings base URL.
+ *
+ * Surplus embeddings have no `/min{N}` mirror, including `min0`. Any
+ * minimum-discount segment is removed while other qualifiers such as `/zdr`
+ * are preserved.
+ */
+export function createEmbeddingCompatibleBaseURL(
+  baseURL: string,
+  minDiscount: number | undefined,
+): string {
+  return stripMinDiscountSegments(
+    createOpenAICompatibleBaseURL(baseURL, minDiscount),
+  );
+}
+
+/**
+ * Removes Surplus `/min{N}` path segments from a base URL.
+ */
+export function stripMinDiscountSegments(url: string): string {
+  return url.replace(MIN_DISCOUNT_SEGMENT, '');
 }
 
 /**

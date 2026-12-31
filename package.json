@@ -9,10 +9,26 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
-    }
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./anthropic": {
+      "import": {
+        "types": "./dist/anthropic.d.ts",
+        "default": "./dist/anthropic.js"
+      },
+      "require": {
+        "types": "./dist/anthropic.d.cts",
+        "default": "./dist/anthropic.cjs"
+      }
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "dist",
@@ -21,7 +37,10 @@
   ],
   "scripts": {
     "build": "tsup",
+    "prepare": "npm run build",
+    "prepack": "npm run build",
     "typecheck": "tsc --noEmit",
+    "typecheck:examples": "tsc -p tsconfig.examples.json",
     "test": "vitest run",
     "test:watch": "vitest"
   },
@@ -35,14 +54,17 @@
     }
   },
   "dependencies": {
-    "@x402/fetch": "^2.19.0"
+    "@x402/fetch": "^2.35.0"
   },
   "devDependencies": {
-    "@ai-sdk/anthropic": "^4.0.16",
-    "@ai-sdk/openai-compatible": "^3.0.13",
+    "@ai-sdk/anthropic": "^4.0.129",
+    "@ai-sdk/openai-compatible": "^3.0.112",
     "@types/node": "^22.15.21",
+    "@x402/evm": "^2.35.0",
+    "ai": "^7.1.23",
     "tsup": "^8.5.0",
     "typescript": "^5.9.3",
+    "viem": "^2.58.18",
     "vitest": "^3.2.4"
   },
   "keywords": [
@@ -54,7 +76,15 @@
     "x402"
   ],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dylsteck/surplus-ai-sdk-provider.git"
+  },
+  "homepage": "https://github.com/dylsteck/surplus-ai-sdk-provider#readme",
+  "bugs": {
+    "url": "https://github.com/dylsteck/surplus-ai-sdk-provider/issues"
+  },
   "engines": {
-    "node": ">=18"
+    "node": ">=22.12"
   }
 }
