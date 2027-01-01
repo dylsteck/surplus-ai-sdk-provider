@@ -7,8 +7,9 @@
 import { generateText } from 'ai';
 import { createSurplus } from '../src/index.js';
 
+const apiKey = process.env.SURPLUS_API_KEY;
 const surplus50 = createSurplus({
-  apiKey: process.env.SURPLUS_API_KEY,
+  ...(apiKey === undefined ? {} : { apiKey }),
   minDiscount: 50,
 });
 

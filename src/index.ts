@@ -5,15 +5,6 @@ export type {
 } from './provider.js';
 
 export {
-  createSurplusAnthropic,
-  surplusAnthropic,
-} from './anthropic.js';
-export type {
-  SurplusAnthropicProvider,
-  SurplusAnthropicProviderSettings,
-} from './anthropic.js';
-
-export {
   createSurplusPaymentFetch,
   wrapFetchWithPayment,
   wrapFetchWithPaymentFromConfig,
@@ -27,10 +18,15 @@ export type {
   x402HTTPClient,
 } from './x402.js';
 
-export type { SurplusProviderOptions } from './provider-options.js';
+export type {
+  SurplusJSONObject,
+  SurplusJSONValue,
+  SurplusProviderOptions,
+  SurplusSiRoute,
+  SurplusSiRouteObjective,
+} from './provider-options.js';
 
 export type {
-  SurplusAnthropicModelId,
   SurplusChatModelId,
   SurplusCompletionModelId,
   SurplusEmbeddingModelId,
@@ -38,9 +34,9 @@ export type {
 } from './model-ids.js';
 
 export {
-  createAnthropicCompatibleBaseURL,
+  createEmbeddingCompatibleBaseURL,
   createOpenAICompatibleBaseURL,
-  DEFAULT_SURPLUS_ANTHROPIC_ROOT,
   DEFAULT_SURPLUS_BASE_URL,
   normalizeMinDiscount,
+  stripMinDiscountSegments,
 } from './base-url.js';

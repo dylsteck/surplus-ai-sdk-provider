@@ -11,7 +11,13 @@ import {
 } from '../src/index.js';
 
 const routing: SurplusProviderOptions = {
-  max_price_per_1m: 8,
+  provider: 'zai',
+  providers_blocked: ['openrouter'],
+  provider_order: ['venice'],
+  si_route: {
+    objective: 'latency',
+    price_tolerance_pct: 15,
+  },
 };
 
 const { text } = await generateText({

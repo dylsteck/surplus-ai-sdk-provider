@@ -25,8 +25,9 @@ export interface SurplusAnthropicProviderSettings {
   baseURL?: string;
 
   /**
-   * Require marketplace sellers to meet at least this discount percent (1–100).
-   * Rewrites the path to `/anthropic/min{N}/v1/...`.
+   * Require marketplace sellers to meet at least this discount percent (0–100).
+   * Rewrites the path to `/anthropic/min{N}/v1/...`. `0` maps to `min0`, which
+   * Surplus treats as distinct from omitting the floor.
    */
   minDiscount?: number;
 
@@ -45,6 +46,14 @@ export interface SurplusAnthropicProviderSettings {
 }
 
 export type SurplusAnthropicProvider = AnthropicProvider;
+
+export type { SurplusAnthropicModelId } from './model-ids.js';
+
+export {
+  createAnthropicCompatibleBaseURL,
+  DEFAULT_SURPLUS_ANTHROPIC_ROOT,
+  normalizeMinDiscount,
+} from './base-url.js';
 
 /**
  * Create a Surplus Intelligence Anthropic-skin AI SDK provider.

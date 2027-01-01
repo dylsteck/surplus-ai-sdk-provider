@@ -44,10 +44,10 @@ export interface CreateSurplusPaymentFetchOptions {
  * @example
  * ```ts
  * import { wrapFetchWithPayment, x402Client } from '@x402/fetch';
- * import { ExactEvmScheme } from '@x402/evm';
+ * import { UptoEvmScheme } from '@x402/evm';
  * import { createSurplus, createSurplusPaymentFetch } from 'surplus-ai-sdk-provider';
  *
- * const client = new x402Client().register('eip155:*', new ExactEvmScheme(signer));
+ * const client = new x402Client().register('eip155:*', new UptoEvmScheme(signer));
  * const paymentFetch = createSurplusPaymentFetch({ client });
  *
  * const surplusX402 = createSurplus({ fetch: paymentFetch });

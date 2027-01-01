@@ -2,20 +2,30 @@
 
 Surplus Intelligence provider for the [Vercel AI SDK](https://ai-sdk.dev).
 
-Thin wrapper around [`createOpenAICompatible`](https://ai-sdk.dev/providers/openai-compatible-providers/custom-providers) plus an Anthropic-skin factory and an x402 payment-aware fetch helper.
+Thin wrapper around [`createOpenAICompatible`](https://ai-sdk.dev/providers/openai-compatible-providers/custom-providers) plus an optional Anthropic-skin factory and an x402 payment-aware fetch helper.
 
-- **API:** https://api.surplusintelligence.ai  
+- **API:** https://api.surplusintelligence.ai
 - **Docs:** https://www.surplusintelligence.ai/llms.txt
 
 ## Install
 
 ```bash
 npm install surplus-ai-sdk-provider @ai-sdk/openai-compatible ai
-# optional Anthropic skin:
-npm install @ai-sdk/anthropic
-# optional x402 schemes (see examples):
+```
+
+The Anthropic skin is a separate entry and needs the optional peer:
+
+```bash
+npm install surplus-ai-sdk-provider @ai-sdk/anthropic ai
+```
+
+Optional x402 schemes (see examples):
+
+```bash
 npm install @x402/evm viem
 ```
+
+Requires Node.js `>=22.12`.
 
 ## Quick start (API key)
 
@@ -45,11 +55,11 @@ import { surplus } from 'surplus-ai-sdk-provider';
 surplus('llama-3.3-70b');              // chat (callable)
 surplus.chatModel('claude-opus-4.6');
 surplus.completionModel('llama-3.3-70b');
-surplus.embeddingModel('text-embedding-3-small');
-surplus.imageModel('dall-e-3');
+surplus.embeddingModel('venice-embed-1');
+surplus.imageModel('venice-z-image-turbo');
 ```
 
-Model IDs are a small curated union plus `(string & {})`. For the live catalog:
+Model IDs are a small curated union plus `(string & {})`. Some curated chat IDs are Surplus aliases that resolve to a canonical catalog id. For the live catalog:
 
 ```bash
 curl https://api.surplusintelligence.ai/v1/models
@@ -73,11 +83,30 @@ const { text } = await generateText({
 });
 ```
 
-Resolves to `https://api.surplusintelligence.ai/min50/v1/chat/completions`.
+Chat, completions, and images resolve to `https://api.surplusintelligence.ai/min50/v1/...`.
+
+`minDiscount: 0` maps to `/min0/v1`, which Surplus treats as distinct from omitting the floor: offers must be at least as cheap as the direct/reference price.
+
+Embeddings have no `/min{N}` mirror. `embeddingModel()` always calls `/v1/embeddings` (or the same path under a custom `baseURL` after any `/min{N}` segment is removed). Other qualifiers such as `/zdr` are preserved.
+
+## Zero data retention
+
+Point `baseURL` at the documented ZDR root. This package does not add a separate `zdr` option:
+
+```ts
+import { createSurplus } from 'surplus-ai-sdk-provider';
+
+const surplusZdr = createSurplus({
+  apiKey: process.env.SURPLUS_API_KEY,
+  baseURL: 'https://api.surplusintelligence.ai/zdr',
+});
+```
+
+That resolves to `https://api.surplusintelligence.ai/zdr/v1`. Combined with `minDiscount: 30`, chat uses `/zdr/min30/v1` and embeddings use `/zdr/v1/embeddings`. See [Zero data retention](https://www.surplusintelligence.ai/docs/marketplace/zero-data-retention).
 
 ## Surplus routing controls
 
-Unknown values under `providerOptions.surplus` are flattened into the request body:
+Unknown values under `providerOptions.surplus` are flattened into chat, completions, and image request bodies:
 
 ```ts
 import { generateText } from 'ai';
@@ -88,7 +117,13 @@ import {
 
 const routing: SurplusProviderOptions = {
   provider: 'zai',
-  max_price_per_1m: 8,
+  providers_blocked: ['openrouter'],
+  provider_order: ['venice', 'openai'],
+  si_route: {
+    objective: 'latency',
+    price_tolerance_pct: 15,
+    max_latency_ms: 4000,
+  },
 };
 
 const { text } = await generateText({
@@ -100,14 +135,16 @@ const { text } = await generateText({
 });
 ```
 
-Supported fields: `provider`, `provider_url`, `provider_base_url`, `max_price_per_1m`.
+Supported fields: `provider`, `provider_url`, `provider_base_url`, `providers_blocked`, `provider_order`, and `si_route` (`objective`, `price_tolerance_pct`, `max_latency_ms`, `cache`). Price ceilings (`max_price_per_1m`) are retired.
+
+Embeddings forward the documented `provider` and `providers_blocked` fields from `providerOptions.surplus`.
 
 ## x402 (no API key)
 
-Surplus returns HTTP 402 on unpaid OpenAI-compatible endpoints. Pass a payment-aware `fetch`:
+Surplus returns HTTP 402 on unpaid OpenAI-compatible endpoints. Pass a payment-aware `fetch`. Prefer the `upto` scheme; `exact` remains a fallback.
 
 ```ts
-import { ExactEvmScheme } from '@x402/evm';
+import { UptoEvmScheme } from '@x402/evm';
 import { x402Client } from '@x402/fetch';
 import { generateText } from 'ai';
 import { privateKeyToAccount } from 'viem/accounts';
@@ -119,7 +156,7 @@ import {
 const signer = privateKeyToAccount(process.env.EVM_PRIVATE_KEY as `0x${string}`);
 const client = new x402Client().register(
   'eip155:*',
-  new ExactEvmScheme(signer),
+  new UptoEvmScheme(signer),
 );
 
 const surplusX402 = createSurplus({
@@ -133,13 +170,15 @@ const { text } = await generateText({
 });
 ```
 
-Prefer Surplus's `upto` scheme when your client supports it (`exact` remains a fallback). `upto` needs a one-time USDC Permit2 approval on Base.
+`upto` needs a one-time USDC Permit2 approval on Base.
 
 ## Anthropic skin
 
+Import the Anthropic factory from `surplus-ai-sdk-provider/anthropic`. The main entry does not load `@ai-sdk/anthropic`.
+
 ```ts
 import { generateText } from 'ai';
-import { createSurplusAnthropic } from 'surplus-ai-sdk-provider';
+import { createSurplusAnthropic } from 'surplus-ai-sdk-provider/anthropic';
 
 const surplusAnthropic = createSurplusAnthropic({
   apiKey: process.env.SURPLUS_API_KEY,
@@ -179,8 +218,8 @@ const { text } = await generateText({
 | Option | Description |
 |--------|-------------|
 | `apiKey` | Buyer key (`inf_…`). Optional for x402. |
-| `baseURL` | Default `https://api.surplusintelligence.ai` |
-| `minDiscount` | Integer 1–100 → `/min{N}/v1` |
+| `baseURL` | Default `https://api.surplusintelligence.ai`. May include `/v1`, `/minN/v1`, or `/zdr`. |
+| `minDiscount` | Integer 0–100. Chat, completions, and images use `/min{N}/v1`. Embeddings omit the min segment. |
 | `headers` / `queryParams` | Extra request metadata |
 | `fetch` | Custom / payment-aware fetch |
 | `includeUsage` | Default `true` |
@@ -201,6 +240,7 @@ See [`examples/`](./examples):
 ```bash
 npm run build
 npm run typecheck
+npm run typecheck:examples
 npm test
 ```
 
